@@ -2,25 +2,25 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
 <title>Mapa gmin — Energynat</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--ink:#2f2f2f;--line:#dcdcdc;--bg:#ffffff;--accent:#16607a;}
-*{box-sizing:border-box;}
-html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink);}
-#wrap{display:flex;height:100vh;overflow:hidden;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow:hidden;}
+#wrap{display:flex;height:100vh;height:100dvh;overflow:hidden;}
 #map{flex:1;height:100%;background:#fff;}
 #side{width:330px;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;}
 .head{padding:16px 18px 10px;border-bottom:1px solid var(--line);}
 h1{font-size:16px;margin:0 0 2px;}
 .sub{font-size:12px;color:#888;}
 .search{padding:10px 14px;border-bottom:1px solid var(--line);}
-.search input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;}
-.scroll{flex:1;overflow-y:auto;}
+.search input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .woj{border-bottom:1px solid #eee;}
-.wojhead{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;user-select:none;}
+.wojhead{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;user-select:none;}
 .wojhead:hover{background:#f5f5f5;}
 .wojhead.active{background:#eaf3f7;}
 .dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none;}
@@ -30,17 +30,32 @@ h1{font-size:16px;margin:0 0 2px;}
 .woj.open .arrow{transform:rotate(90deg);}
 .glist{display:none;padding:2px 0 8px;}
 .woj.open .glist{display:block;}
-.gitem{padding:5px 14px 5px 36px;font-size:12.5px;color:#444;cursor:pointer;}
+.gitem{padding:9px 14px 9px 36px;font-size:13px;color:#444;cursor:pointer;}
 .gitem:hover{background:#eef3fb;color:#1558b3;}
 .foot{padding:10px 14px;border-top:1px solid var(--line);font-size:11px;color:#999;}
-.leaflet-popup-content{font-size:13px;margin:8px 12px;}
+.leaflet-popup-content{font-size:14px;margin:8px 12px;}
 .btns{display:flex;gap:6px;padding:8px 14px 0;}
-.btns button{flex:1;font-size:11px;padding:6px;border:1px solid var(--line);background:#fafafa;border-radius:6px;cursor:pointer;}
+.btns button{flex:1;font-size:12px;padding:9px;border:1px solid var(--line);background:#fafafa;border-radius:8px;cursor:pointer;}
 .btns button:hover{background:#eee;}
 .woj-label{font-size:12px;font-weight:bold;color:#333;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;background:transparent;border:none;white-space:nowrap;text-transform:capitalize;pointer-events:none;}
-#back{position:absolute;top:12px;left:12px;z-index:1000;display:none;padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:13px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+#back{position:absolute;top:12px;left:12px;z-index:1000;display:none;padding:10px 16px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);}
 #back:hover{background:#f3f3f3;}
-#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;padding:6px 16px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;font-size:15px;font-weight:bold;text-transform:capitalize;display:none;}
+#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;padding:6px 16px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;font-size:15px;font-weight:bold;text-transform:capitalize;display:none;max-width:60%;text-align:center;}
+#handle{display:none;}
+
+/* ---- MOBILE ---- */
+@media (max-width:760px){
+  #wrap{flex-direction:column;}
+  #map{flex:none;height:58vh;height:58dvh;width:100%;}
+  #side{width:100%;flex:1;border-left:none;border-top:1px solid var(--line);
+        box-shadow:0 -2px 10px rgba(0,0,0,.06);min-height:0;}
+  .head{padding:10px 16px 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  h1{font-size:15px;}
+  #title{font-size:14px;max-width:50%;}
+  #back{font-size:13px;padding:9px 14px;}
+  .gitem{padding:11px 14px 11px 36px;font-size:14px;}
+  .wojhead{padding:13px 14px;}
+}
 </style>
 </head>
 <body>
@@ -50,8 +65,8 @@ h1{font-size:16px;margin:0 0 2px;}
 <div id="title"></div>
 </div>
 <div id="side">
-<div class="head"><h1>Gminy w bazie</h1><div class="sub">Energynat — <span id="tot">0</span> gmin w 16 województwach</div></div>
-<div class="search"><input id="q" placeholder="Szukaj gminy..."/></div>
+<div class="head"><h1>Gminy w bazie</h1><div class="sub">Energynat — <span id="tot">0</span> gmin, 16 woj.</div></div>
+<div class="search"><input id="q" placeholder="Szukaj gminy..." inputmode="search"/></div>
 <div class="btns"><button id="expand">Rozwiń wszystkie</button><button id="collapse">Zwiń</button></div>
 <div class="scroll" id="list"></div>
 <div class="foot">Kliknij województwo na mapie, aby je powiększyć. Kliknij gminę na liście, aby ją wyróżnić.</div>
@@ -67,15 +82,13 @@ const COLORS={
 "podlaskie":"#2c3e50","pomorskie":"#3498db","śląskie":"#34495e",
 "świętokrzyskie":"#f39c12","warmińsko-mazurskie":"#1abc9c","wielkopolskie":"#9b59b6",
 "zachodniopomorskie":"#0e7490"};
-const map=L.map('map',{zoomControl:true}).setView([52.0,19.3],6);
+const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+const map=L.map('map',{zoomControl:true,tap:true}).setView([52.0,19.3],6);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
   attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
 
-let polandBounds=null;
-let activeWoj=null;
-const wojLayers={};
-const labels={};
-
+let polandBounds=null, activeWoj=null;
+const wojLayers={}, labels={};
 const baseStyle={color:'#888',weight:1.2,fillColor:'#ffffff',fillOpacity:0.6};
 const dimStyle={color:'#ccc',weight:0.8,fillColor:'#ffffff',fillOpacity:0.25};
 const activeStyle={color:'#16607a',weight:2.2,fillColor:'#ffffff',fillOpacity:0.15};
@@ -96,53 +109,40 @@ const wojLayer=L.geoJSON(GEO,{
 }).addTo(map);
 polandBounds=wojLayer.getBounds();
 
-const markers={};
-const byWoj={};
+const markers={}, byWoj={};
 DATA.forEach((p,i)=>{
-  p._id=i;
-  (byWoj[p.w]=byWoj[p.w]||[]).push(p);
-  const m=L.circleMarker([p.lat,p.lon],{radius:5,color:'#fff',weight:1,
+  p._id=i;(byWoj[p.w]=byWoj[p.w]||[]).push(p);
+  const m=L.circleMarker([p.lat,p.lon],{radius:isMobile()?6:5,color:'#fff',weight:1,
     fillColor:COLORS[p.w]||'#999',fillOpacity:.95});
   m.bindPopup('<b>'+p.n+'</b><br>woj. '+cap(p.w));
   m.bindTooltip(p.n,{direction:'top'});
-  m.addTo(map);
-  markers[i]=m;
-  p._marker=m;
+  m.addTo(map);markers[i]=m;p._marker=m;
 });
 document.getElementById('tot').textContent=DATA.length;
-
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 
 function selectWoj(name){
   activeWoj=name;
-  Object.keys(wojLayers).forEach(w=>{
-    wojLayers[w].setStyle(w===name?activeStyle:dimStyle);
-    if(labels[w]) labels[w].getElement().style.display = (w===name?'none':'none');
-  });
-  // show only this woj's gmina markers
-  DATA.forEach(p=>{
-    if(p.w===name){p._marker.addTo(map);}
-    else{map.removeLayer(p._marker);}
-  });
+  Object.keys(wojLayers).forEach(w=>wojLayers[w].setStyle(w===name?activeStyle:dimStyle));
+  Object.keys(labels).forEach(w=>{const el=labels[w].getElement();if(el)el.style.display='none';});
+  DATA.forEach(p=>{if(p.w===name)p._marker.addTo(map);else map.removeLayer(p._marker);});
+  map.invalidateSize();
   map.fitBounds(wojLayers[name].getBounds().pad(0.05));
   document.getElementById('back').style.display='block';
   const t=document.getElementById('title');t.textContent=name;t.style.display='block';
-  // sync side panel
   document.querySelectorAll('.woj').forEach(wd=>{
     const on=wd.dataset.w===name;
     wd.classList.toggle('open',on);
     wd.querySelector('.wojhead').classList.toggle('active',on);
-    if(on) wd.scrollIntoView({block:'nearest'});
+    if(on && !isMobile()) wd.scrollIntoView({block:'nearest'});
   });
 }
-
 function resetView(){
   activeWoj=null;
-  Object.keys(wojLayers).forEach(w=>{
-    wojLayers[w].setStyle(baseStyle);
-    if(labels[w]) labels[w].getElement().style.display='';
-  });
+  Object.keys(wojLayers).forEach(w=>wojLayers[w].setStyle(baseStyle));
+  Object.keys(labels).forEach(w=>{const el=labels[w].getElement();if(el)el.style.display='';});
   DATA.forEach(p=>p._marker.addTo(map));
+  map.invalidateSize();
   map.fitBounds(polandBounds.pad(0.02));
   document.getElementById('back').style.display='none';
   document.getElementById('title').style.display='none';
@@ -161,16 +161,15 @@ WOJ_ORDER.forEach(w=>{
     `<span class="arrow">▶</span></div><div class="glist">${items}</div>`;
   listEl.appendChild(wd);
 });
-
 listEl.addEventListener('click',e=>{
   const head=e.target.closest('.wojhead');
   if(head){selectWoj(head.parentElement.dataset.w);return;}
   const it=e.target.closest('.gitem');
   if(it){const id=+it.dataset.id;const m=markers[id];const p=DATA[id];
     if(activeWoj!==p.w)selectWoj(p.w);
-    setTimeout(()=>{map.flyTo([p.lat,p.lon],11,{duration:.5});m.openPopup();},150);}
+    setTimeout(()=>{map.flyTo([p.lat,p.lon],11,{duration:.5});m.openPopup();
+      if(isMobile())document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});},180);}
 });
-
 document.getElementById('expand').onclick=()=>document.querySelectorAll('.woj').forEach(w=>w.classList.add('open'));
 document.getElementById('collapse').onclick=()=>document.querySelectorAll('.woj').forEach(w=>w.classList.remove('open'));
 
@@ -187,7 +186,9 @@ q.addEventListener('input',()=>{
     w.style.display=any?'':'none';if(any)w.classList.add('open');});
 });
 
+window.addEventListener('resize',()=>{setTimeout(()=>map.invalidateSize(),200);});
 map.fitBounds(polandBounds.pad(0.02));
+setTimeout(()=>map.invalidateSize(),300);
 </script>
 </body>
 </html>
